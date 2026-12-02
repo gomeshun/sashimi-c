@@ -137,6 +137,21 @@ class halo_model(cosmology):
                 self, self.k_fs, filter=filter, alpha=alpha)
 
 
+    def infall_orbit(self, M200, m200, z_acc, u):
+        """Static host at infall. Returns orbit and remnant in host R200, M200 units.
+
+        Time unit R200/V200 = 1/(10 H(z_acc)). u is the squared tangential
+        fraction of the circular infall speed, uniform for isotropic flux.
+        """
+        from subhalo_orbits import NFW, Orbit, Remnant
+        if not 0 < m200 < M200:
+            raise ValueError("require 0 < m200 < M200")
+        ratio = m200/M200
+        host = NFW(concentration=float(self.conc200(M200, z_acc)))
+        satellite = NFW(ratio, ratio**(1/3), float(self.conc200(m200, z_acc)))
+        return Orbit.infall(host, u), Remnant.intact(satellite)
+
+
     def sigmaMz(self, M, z):
         if self.prompt_cusps==False:
             return self.sigma_Ludlow(M)*self.growthD(z)

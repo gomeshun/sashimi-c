@@ -155,3 +155,26 @@ These outputs are adopted further in various functions of 'subhalo_observables' 
 
 [Numerical notes](docs/numerical-notes.md) describe solver choices, corrections that affect results, and known limitations.
 [Tests](tests/README.md) explain how to check an installation and maintain regression fixtures.
+
+### Orbit-resolved mass and positions
+
+Use the passage model for a static spherical CDM host at infall. Times are in
+units of `R200/V200 = 1/(10 H(z_acc))`, positions in `R200`, and masses in
+host `M200`. The velocity direction of the host-centric orbital plane can be
+rotated for isotropic mocks. The orbit and remnant retain their joint history.
+
+```python
+from sashimi_c import halo_model
+from subhalo_orbits import phase_mixed_cdf
+
+model = halo_model()
+orbit, sat = model.infall_orbit(M200=1e12, m200=1e8, z_acc=0.5, u=0.4)
+position, velocity, bound = orbit.snapshot(age=4.0, satellite=sat, efficiency=0.7)
+fraction = bound.mass / sat.mass
+cdf = phase_mixed_cdf([orbit], [0.25, 0.5, 1.0])
+```
+
+For coeval populations evaluate each orbit at its own age and count the
+resulting radii. For a phase-mixed catalogue pass all orbits and their number
+weights to `phase_mixed_cdf`. [Equations and validation](docs/orbital-evolution.md)
+
